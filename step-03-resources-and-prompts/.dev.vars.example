@@ -1,0 +1,3 @@
+# Step 03 has no secrets yet.
+# Later steps list their local-only variables here with placeholder values;
+# the real values go in .dev.vars (git-ignored) and in `wrangler secret put`.

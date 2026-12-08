@@ -1,0 +1,15 @@
+{
+  // Cloudflare Worker config for step 03. Each step deploys as its own Worker.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-03",
+  "main": "src/index.ts",
+  // Today's date in UTC when this step was created. Node.js compatibility is
+  // on by default from 2026-08-04, so no nodejs_compat flag is needed.
+  "compatibility_date": "2026-12-07",
+  // Gives the Worker a public https://learn-mcp-step-03.<subdomain>.workers.dev URL.
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  // The notes store. Code reaches it as env.NOTES; the id is the KV namespace
+  // created with `npx wrangler kv namespace create learn-mcp-step-03-notes`.
+  "kv_namespaces": [{ "binding": "NOTES", "id": "31215e40516f4e2987be52b15ce20bb1" }]
+}
