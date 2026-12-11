@@ -1,0 +1,61 @@
+{
+  // Cloudflare Worker config for step 07. Each step deploys as its own Worker.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-07",
+  "main": "src/index.ts",
+  // Today's date in UTC when this step was created. Node.js compatibility is
+  // on by default from 2026-08-04, so no nodejs_compat flag is needed (pg uses it).
+  "compatibility_date": "2026-12-08",
+  // Gives the Worker a public https://learn-mcp-step-07.<subdomain>.workers.dev URL.
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "vars": {
+    // The Worker's public origin: the OAuth issuer, and the base of the /mcp
+    // resource every token is bound to. .dev.vars overrides it locally with
+    // http://localhost:8787. Not a secret.
+    "BETTER_AUTH_URL": "https://learn-mcp-step-07.shahzain-ali.workers.dev"
+  },
+  // The auth database (env.AUTH_DB): users, sessions, companies, members and
+  // OAuth clients, used only by Better Auth. Its tables come from migrations/.
+  // Also the tenant registry (migrations/0002_tenants.sql): each company's tier.
+  // The business data lives in Neon, reached only through Hyperdrive (below).
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-07-auth",
+      "database_id": "a471809a-8917-4f9c-a678-3588b0ff4328",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Per-company settings cache (step 7). Every key starts with the company,
+  // org:<orgId>:..., built only by tenantKey() in src/tenant-context.ts.
+  "kv_namespaces": [
+    {
+      "binding": "CACHE",
+      "id": "7c9a2155a1e342cc8746d59a5bb5e5e7"
+    }
+  ],
+  // Hyperdrive: pooled, fast connections from the Worker to Neon, logged in as
+  // the connector role stockroom_app (no BYPASSRLS). ONE CONFIG PER DATABASE:
+  //   HYPERDRIVE            the shared database (neondb on branch step-07),
+  //                         for every shared-tier company
+  //   HYPERDRIVE_ENTERPRISE the enterprise company's own database
+  //                         (stockroom_enterprise on branch step-07)
+  // The tenant router (src/tenant.ts) picks one per request from the company's
+  // row in the tenants table. Both were created with query caching OFF (npm
+  // run hyperdrive:create): a cache keyed on the SQL text can't see
+  // app.tenant_id, so it could hand one company's cached rows to another. The
+  // ids are not secrets; the passwords live inside Hyperdrive. Locally,
+  // `npm run dev` points both bindings at your dev-07 branch.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "0be585c9a2fa4172ae34c03c922d436c"
+    },
+    {
+      "binding": "HYPERDRIVE_ENTERPRISE",
+      "id": "b6a2c044296b434c804abb574dc5b0c9"
+    }
+  ]
+}
