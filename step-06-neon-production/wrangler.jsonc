@@ -1,0 +1,42 @@
+{
+  // Cloudflare Worker config for step 06. Each step deploys as its own Worker.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-06",
+  "main": "src/index.ts",
+  // Today's date in UTC when this step was created. Node.js compatibility is
+  // on by default from 2026-08-04, so no nodejs_compat flag is needed (pg uses it).
+  "compatibility_date": "2026-12-08",
+  // Gives the Worker a public https://learn-mcp-step-06.<subdomain>.workers.dev URL.
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "vars": {
+    // The Worker's public origin: the OAuth issuer, and the base of the /mcp
+    // resource every token is bound to. .dev.vars overrides it locally with
+    // http://localhost:8787. Not a secret.
+    "BETTER_AUTH_URL": "https://learn-mcp-step-06.shahzain-ali.workers.dev"
+  },
+  // The auth database (env.AUTH_DB): users, sessions, companies, members and
+  // OAuth clients, used only by Better Auth. Its tables come from migrations/.
+  // The business data lives in Neon, reached only through Hyperdrive (below).
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-06-auth",
+      "database_id": "768c7c16-320b-4167-8a04-177f15ff667e",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Hyperdrive: pooled, fast connections from the Worker to the step-06 Neon
+  // branch, logged in as the connector role stockroom_app (no BYPASSRLS).
+  // Created with query caching OFF (npm run hyperdrive:create): a cache keyed
+  // on the SQL text can't see app.tenant_id, so it could hand one company's
+  // cached rows to another. The id is not a secret; the password lives inside
+  // Hyperdrive. Locally, `npm run dev` points this binding at your dev branch.
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "10cd214a42b640f7bf3a27daa56fdbcb"
+    }
+  ]
+}
