@@ -1,0 +1,68 @@
+{
+  // Cloudflare Worker config for step 09. Each step deploys as its own Worker.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-09",
+  "main": "src/index.ts",
+  // Today's date in UTC when this step was created. Node.js compatibility is
+  // on by default from 2026-08-04, so no nodejs_compat flag is needed (pg uses it).
+  "compatibility_date": "2026-12-11",
+  // Gives the Worker a public https://learn-mcp-step-09.<subdomain>.workers.dev URL.
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  // Step 9: import the built widgets (widgets/dist/*.html) as text, so each
+  // ui:// resource is served from inside the Worker. See src/widgets.ts.
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "vars": {
+    // The Worker's public origin: the OAuth issuer, and the base of the /mcp
+    // resource every token is bound to. .dev.vars overrides it locally with
+    // http://localhost:8787. Not a secret.
+    "BETTER_AUTH_URL": "https://learn-mcp-step-09.shahzain-ali.workers.dev"
+  },
+  // The auth database (env.AUTH_DB): users, sessions, companies, members and
+  // OAuth clients, used only by Better Auth. Its tables come from migrations/.
+  // Also the tenant registry (migrations/0002_tenants.sql): each company's tier.
+  // The business data lives in Neon, reached only through Hyperdrive (below).
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-09-auth",
+      "database_id": "1c02c567-98d8-4b0d-bb9e-afa1c04173f0",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Per-company settings cache (step 7). Every key starts with the company,
+  // org:<orgId>:..., built only by tenantKey() in src/tenant-context.ts.
+  "kv_namespaces": [
+    {
+      "binding": "CACHE",
+      "id": "352ea72cba414b1fb5351a4a0cb6b73f"
+    }
+  ],
+  // Hyperdrive: pooled, fast connections from the Worker to Neon, logged in as
+  // the connector role stockroom_app (no BYPASSRLS). ONE CONFIG PER DATABASE:
+  //   HYPERDRIVE            the shared database (neondb on branch step-09),
+  //                         for every shared-tier company
+  //   HYPERDRIVE_ENTERPRISE the enterprise company's own database
+  //                         (stockroom_enterprise on branch step-09)
+  // The tenant router (src/tenant.ts) picks one per request from the company's
+  // row in the tenants table. Both were created with query caching OFF (npm
+  // run hyperdrive:create): a cache keyed on the SQL text can't see
+  // app.tenant_id, so it could hand one company's cached rows to another. The
+  // ids are not secrets; the passwords live inside Hyperdrive. Locally,
+  // `npm run dev` points both bindings at your dev-08 branch.
+  // Workers AI (step 8): env.AI embeds passages and questions with bge-m3
+  // (src/embed.ts). No key needed in the Worker: the binding is the permission.
+  // Tests set remoteBindings: false and use the test embedder instead.
+  "ai": { "binding": "AI" },
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "f43ab92bd11b438d87ec4ac960c72aec"
+    },
+    {
+      "binding": "HYPERDRIVE_ENTERPRISE",
+      "id": "339599b821a3418f9b5f9077bf27deaa"
+    }
+  ]
+}
