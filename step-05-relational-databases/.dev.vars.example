@@ -1,0 +1,19 @@
+# Copy this file to .dev.vars (git-ignored) and fill it in.
+# In production, set the two secrets with:
+#   npx wrangler secret put BETTER_AUTH_SECRET
+#   npx wrangler secret put DATABASE_URL
+
+# Signs Better Auth's session cookies and OAuth state. Make one with:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+BETTER_AUTH_SECRET=replace-with-a-random-32-byte-secret
+
+# Local origin for wrangler dev (overrides the workers.dev URL in wrangler.jsonc).
+BETTER_AUTH_URL=http://localhost:8787
+
+# Neon connection string of your DEV branch, used by `npm run dev`,
+# `npm run db:migrate` and `npm run db:seed`. Never commit the real one.
+DATABASE_URL=postgresql://USER:PASSWORD@HOST/neondb?sslmode=require
+
+# Neon connection string of your TEST branch. `npm test` DELETES and rebuilds
+# the sales tables in this database, so never point it at another branch.
+TEST_DATABASE_URL=postgresql://USER:PASSWORD@TEST-HOST/neondb?sslmode=require

@@ -1,0 +1,23 @@
+import { createMcpHandler } from "agents/mcp/server";
+import { McpServer } from "@modelcontextprotocol/server";
+import { registerAdminTools } from "./admin-tools";
+import { registerSalesTools } from "./sales-tools";
+
+// Created ONCE, when the Worker starts. The handler holds no request data:
+// it only knows how to turn each HTTP request into a call to the factory below.
+// It lives here rather than in index.ts so tests can import it.
+//
+export const handler = createMcpHandler(
+  () => {
+    // The factory runs on EVERY request and builds a fresh McpServer for it.
+    // index.ts only calls the handler after the token is checked, and the
+    // caller's identity rides along with the request (see identity.ts).
+    // Nothing here is shared between requests, so any copy of the Worker can
+    // answer any request (the 2026-07-28 spec has no sessions).
+    const server = new McpServer({ name: "learn-mcp-step-05", version: "1.0.0" });
+    registerSalesTools(server); // read-only sales tools over Neon
+    registerAdminTools(server); // admin-only tools, checked against the caller's role
+    return server;
+  },
+  { route: "/mcp" },
+);
