@@ -1,0 +1,30 @@
+{
+  // Cloudflare Worker config for step 04. Each step deploys as its own Worker.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-04",
+  "main": "src/index.ts",
+  // Today's date in UTC when this step was created. Node.js compatibility is
+  // on by default from 2026-08-04, so no nodejs_compat flag is needed.
+  "compatibility_date": "2026-12-08",
+  // Gives the Worker a public https://learn-mcp-step-04.<subdomain>.workers.dev URL.
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "vars": {
+    // The Worker's public origin: the OAuth issuer, and the base of the /mcp
+    // resource every token is bound to. .dev.vars overrides it locally with
+    // http://localhost:8787. Not a secret.
+    "BETTER_AUTH_URL": "https://learn-mcp-step-04.shahzain-ali.workers.dev"
+  },
+  // The notes store (env.NOTES): this step's own namespace, learn-mcp-step-04-notes.
+  "kv_namespaces": [{ "binding": "NOTES", "id": "514a2c1214fc4ceb8f6944fc2a8ad2b1" }],
+  // The auth database (env.AUTH_DB): users, sessions, companies, members and
+  // OAuth clients, used only by Better Auth. Its tables come from migrations/.
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-04-auth",
+      "database_id": "001ab64a-3777-43f1-8eb5-c7c72a06f6c6",
+      "migrations_dir": "migrations"
+    }
+  ]
+}

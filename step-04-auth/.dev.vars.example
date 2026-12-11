@@ -1,0 +1,9 @@
+# Copy this file to .dev.vars (git-ignored) for `npm run dev` and fill it in.
+# In production, set the secret with: npx wrangler secret put BETTER_AUTH_SECRET
+
+# Signs Better Auth's session cookies and OAuth state. Make one with:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+BETTER_AUTH_SECRET=replace-with-a-random-32-byte-secret
+
+# Local origin for wrangler dev (overrides the workers.dev URL in wrangler.jsonc).
+BETTER_AUTH_URL=http://localhost:8787
