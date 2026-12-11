@@ -1,0 +1,32 @@
+# Copy this file to .db.vars (git-ignored) and fill it in. Database strings live
+# here, NOT in .dev.vars, because `wrangler dev` gives every .dev.vars value to
+# the Worker, and the Worker must hold no connection string (it uses Hyperdrive).
+# Used by npm run db:migrate, db:seed, dev and test. Never commit the real file.
+
+# OWNER connection string of your DEV branch (Neon: branch dev-08, database
+# neondb, role neondb_owner, connection pooling OFF). Runs migrations and seeds.
+# Step 7: the branch's OTHER business database, stockroom_enterprise (the
+# dedicated company's), is reached with the same string and its database name
+# swapped, so it needs no line of its own.
+DATABASE_URL=postgresql://neondb_owner:PASSWORD@DEV-HOST/neondb?sslmode=require
+
+# Password for the connector role stockroom_app on that dev branch. db:migrate
+# sets it; npm run dev logs in with it through the local Hyperdrive binding.
+# Make one with:
+#   node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"
+APP_DB_PASSWORD=replace-with-a-long-random-password
+
+# OWNER connection string of your TEST branch (database neondb). `npm test`
+# DELETES and rebuilds the sales tables there AND in that branch's
+# stockroom_enterprise database, so never point it at another branch. The tests make
+# their own random stockroom_app password on that branch.
+TEST_DATABASE_URL=postgresql://neondb_owner:PASSWORD@TEST-HOST/neondb?sslmode=require
+
+# Step 8: Workers AI from YOUR machine, for npm run embed and npm run
+# eval:retrieval (the Worker itself uses the AI binding and needs neither).
+# Make the token in the Cloudflare dashboard: Workers AI > Use REST API >
+# Create a Workers AI API Token (Workers AI Read + Edit only). NOT named
+# CLOUDFLARE_API_TOKEN, because Wrangler would also use that for deploys.
+# The account id is on the same page (or run: npx wrangler whoami).
+CLOUDFLARE_ACCOUNT_ID=your-account-id
+WORKERS_AI_API_TOKEN=replace-with-your-workers-ai-token
