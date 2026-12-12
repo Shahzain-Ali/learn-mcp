@@ -1,0 +1,48 @@
+/* Shared look for every widget. Colours come from the host's MCP Apps style
+   variables when it sends them (useHostStyles), with light and dark fallbacks
+   otherwise, so the widget matches Claude or ChatGPT in either theme. */
+:root {
+  color-scheme: light dark;
+  --fg: var(--color-text-primary, light-dark(#1f1f1f, #ececec));
+  --muted: var(--color-text-secondary, light-dark(#5c5c5c, #a8a8a8));
+  --bg: var(--color-background-primary, light-dark(#ffffff, #1f1f1f));
+  --bg-alt: var(--color-background-secondary, light-dark(#f5f5f4, #2a2a2a));
+  --line: var(--color-border-primary, light-dark(#e2e2e0, #3a3a3a));
+  --accent: var(--color-text-info, light-dark(#2f5fb3, #8ab4f8));
+  --danger: var(--color-text-danger, light-dark(#b3261e, #f2b8b5));
+  --success: var(--color-text-success, light-dark(#1e6b37, #8fd19e));
+  --radius: var(--border-radius-md, 8px);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 12px;
+  font: 14px/1.45 var(--font-sans, system-ui, sans-serif);
+  color: var(--fg);
+  background: var(--bg);
+}
+h1 { font-size: 15px; margin: 0 0 4px; }
+.sub { color: var(--muted); font-size: 12px; margin: 0 0 10px; }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.error { color: var(--danger); }
+.ok { color: var(--success); }
+.status { color: var(--muted); padding: 8px 0; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; }
+tbody tr:hover { background: var(--bg-alt); }
+.scroll { overflow-x: auto; }
+button, select, input {
+  font: inherit;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 6px 10px;
+}
+button { cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+button:disabled { opacity: 0.55; cursor: default; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.spacer { height: 10px; }
