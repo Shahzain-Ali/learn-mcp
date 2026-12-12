@@ -1,0 +1,46 @@
+{
+  "name": "learn-mcp-step-13",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:widgets": "node --experimental-strip-types scripts/build-widgets.ts",
+    "build:skills": "node --experimental-strip-types scripts/build-skills.ts",
+    "dev": "npm run build:widgets && node --experimental-strip-types scripts/dev.ts",
+    "deploy": "npm run build:widgets && wrangler deploy",
+    "typecheck": "wrangler types && tsc && tsc -p widgets",
+    "pretest": "npm run build:widgets",
+    "test": "vitest run",
+    "auth:generate": "auth generate --config auth.cli.ts --output migrations/0001_better_auth.sql",
+    "db:migrate": "node --experimental-strip-types scripts/migrate.ts",
+    "db:seed": "node --experimental-strip-types scripts/seed-company.ts",
+    "hyperdrive:create": "node --experimental-strip-types scripts/hyperdrive-create.ts",
+    "tenant:dedicate": "node --experimental-strip-types scripts/dedicate-tenant.ts",
+    "embed": "node --experimental-strip-types scripts/embed.ts",
+    "eval:retrieval": "node --experimental-strip-types scripts/eval-retrieval.ts"
+  },
+  "dependencies": {
+    "@better-auth/cimd": "1.7.30",
+    "@better-auth/mcp": "1.7.30",
+    "@modelcontextprotocol/ext-apps": "2.0.4",
+    "@modelcontextprotocol/server": "2.4.0",
+    "agents": "0.35.0",
+    "better-auth": "1.7.30",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.10.3",
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "auth": "1.7.30",
+    "esbuild": "0.28.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "wrangler": "4.171.0"
+  }
+}

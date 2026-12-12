@@ -1,0 +1,123 @@
+{
+  // Cloudflare Worker config for step 13. Each step deploys as its own Worker.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-13",
+  "main": "src/index.ts",
+  // Today's date in UTC when this step was created. Node.js compatibility is
+  // on by default from 2026-08-04, so no nodejs_compat flag is needed (pg uses it).
+  "compatibility_date": "2026-12-11",
+  // Gives the Worker a public https://learn-mcp-step-13.<subdomain>.workers.dev URL.
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  // Step 9: import the built widgets (widgets/dist/*.html) as text, so each
+  // ui:// resource is served from inside the Worker. See src/widgets.ts.
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  "vars": {
+    // The Worker's public origin: the OAuth issuer, and the base of the /mcp
+    // resource every token is bound to. .dev.vars overrides it locally with
+    // http://localhost:8787. Not a secret.
+    "BETTER_AUTH_URL": "https://learn-mcp-step-13.shahzain-ai.workers.dev"
+  },
+  // The auth database (env.AUTH_DB): users, sessions, companies, members and
+  // OAuth clients, used only by Better Auth. Its tables come from migrations/.
+  // Also the tenant registry (migrations/0002_tenants.sql): each company's tier.
+  // The business data lives in Neon, reached only through Hyperdrive (below).
+  "d1_databases": [
+    {
+      "binding": "AUTH_DB",
+      "database_name": "learn-mcp-step-13-auth",
+      "database_id": "bd2007a8-a20c-4e51-b397-0a0ab68550af",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Per-company settings cache (step 7). Every key starts with the company,
+  // org:<orgId>:..., built only by tenantKey() in src/tenant-context.ts.
+  "kv_namespaces": [
+    {
+      "binding": "CACHE",
+      "id": "000f42d227054025afafd645bb43c3a1"
+    }
+  ],
+  // Hyperdrive: pooled, fast connections from the Worker to Neon, logged in as
+  // the connector role stockroom_app (no BYPASSRLS). ONE CONFIG PER DATABASE:
+  //   HYPERDRIVE            the shared database (neondb on branch step-13),
+  //                         for every shared-tier company
+  //   HYPERDRIVE_ENTERPRISE the enterprise company's own database
+  //                         (stockroom_enterprise on branch step-13)
+  // The tenant router (src/tenant.ts) picks one per request from the company's
+  // row in the tenants table. Both were created with query caching OFF (npm
+  // run hyperdrive:create): a cache keyed on the SQL text can't see
+  // app.tenant_id, so it could hand one company's cached rows to another. The
+  // ids are not secrets; the passwords live inside Hyperdrive. Locally,
+  // `npm run dev` points both bindings at your dev branch (.db.vars).
+  // Workers AI (step 8): env.AI embeds passages and questions with bge-m3
+  // (src/embed.ts). No key needed in the Worker: the binding is the permission.
+  // Tests set remoteBindings: false and use the test embedder instead.
+  "ai": { "binding": "AI" },
+  // Step 11: per-user state. One UserState Durable Object per signed-in user
+  // per company, named org:<orgId>:user:<userId> (src/user-state-client.ts),
+  // holding the draft order and the write-rate counter. The class lives in this
+  // same Worker (exported from src/index.ts); env.USER_STATE reaches it.
+  "durable_objects": {
+    "bindings": [{ "name": "USER_STATE", "class_name": "UserState" }]
+  },
+  // Tells Cloudflare to create the UserState class, with SQLite storage (the
+  // only kind the Workers Free plan allows). Never edit or remove a migration
+  // that has been deployed; a later change gets a new tag (v2, ...).
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["UserState"] }],
+  // Step 12: background imports. bulk_import_orders (the PRODUCER) sends each
+  // import's rows to the order-imports queue in messages of 50; this same
+  // Worker's queue() handler (the CONSUMER, src/index.ts) writes them to Neon.
+  // Names carry the step number so a later step's copy never takes these
+  // messages. Create both queues once with `npx wrangler queues create <name>`.
+  "queues": {
+    "producers": [{ "binding": "ORDER_IMPORTS", "queue": "learn-mcp-step-13-order-imports" }],
+    "consumers": [
+      {
+        "queue": "learn-mcp-step-13-order-imports",
+        // Up to 5 messages (250 rows) per call: fewer Neon round trips, and one
+        // call stays well inside the Worker's time and CPU limits.
+        "max_batch_size": 5,
+        // Or after 5 seconds, whichever comes first, so a small import doesn't wait.
+        "max_batch_timeout": 5,
+        // A message that keeps failing (Neon down) is tried 3 more times, with a
+        // growing delay set in code, then moved to the dead-letter queue.
+        "max_retries": 3,
+        "dead_letter_queue": "learn-mcp-step-13-order-imports-dlq"
+      },
+      {
+        // The dead-letter queue's own consumer marks those rows failed, so the
+        // import still finishes. Without it, messages would sit until the
+        // queue's retention ends (24 hours on the Workers Free plan) and vanish.
+        "queue": "learn-mcp-step-13-order-imports-dlq",
+        "max_batch_size": 5,
+        "max_batch_timeout": 5,
+        "max_retries": 3
+      }
+    ]
+  },
+  // Step 13: durable jobs. start_sales_report starts a run of the
+  // generate_sales_report Workflow (class SalesReportWorkflow, src/report-workflow.ts),
+  // which this same Worker runs step by step; get_report_status and
+  // approve_report look the run up through the same binding. The name carries
+  // the step number, so this step's runs never mix with another step's.
+  // Nothing to create by hand: npm run deploy creates the Workflow.
+  "workflows": [
+    {
+      "name": "learn-mcp-step-13-sales-report",
+      "binding": "REPORT_WORKFLOW",
+      "class_name": "SalesReportWorkflow"
+    }
+  ],
+  "hyperdrive": [
+    {
+      "binding": "HYPERDRIVE",
+      "id": "cca18369add640d684fa7cb332e86e16"
+    },
+    {
+      "binding": "HYPERDRIVE_ENTERPRISE",
+      "id": "4848cd2dcbca466fb099ea6ada74aeb5"
+    }
+  ]
+}

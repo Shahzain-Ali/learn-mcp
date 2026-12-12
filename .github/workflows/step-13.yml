@@ -1,0 +1,59 @@
+# CI for step 13 (copied from step 12): on every push and pull
+# request that touches the step, run the typecheck and the whole test suite
+# (step 13 adds the Workflow tests: reports.test.ts and
+# tenancy/workflow-isolation.test.ts, including an approver demoted between
+# approval and publish), plus everything from earlier steps: the retrieval
+# question set (fails below evals/baseline.json), the widget, Durable Object
+# and queue import tests. No secrets and no network: a throwaway Postgres with
+# pgvector stands in for the Neon test branch, and the test embedder stands in
+# for Workers AI.
+name: step-13
+
+on:
+  push:
+    paths: ["step-13-cloudflare-workflows/**", ".github/workflows/step-13.yml"]
+  pull_request:
+    paths: ["step-13-cloudflare-workflows/**", ".github/workflows/step-13.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: step-13-cloudflare-workflows
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_PASSWORD: ci-only-superuser
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: ci-only-superuser
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: step-13-cloudflare-workflows/package-lock.json
+      # The same shape as a Neon branch: an owner role with BYPASSRLS (like
+      # neondb_owner) that owns neondb and stockroom_enterprise. pgvector is
+      # created by the superuser here; on Neon the owner may create it.
+      - name: Prepare the test databases
+        run: |
+          psql -d postgres -c "CREATE ROLE neondb_owner LOGIN CREATEROLE BYPASSRLS PASSWORD 'ci-only-owner'"
+          for db in neondb stockroom_enterprise; do
+            psql -d postgres -c "CREATE DATABASE $db OWNER neondb_owner"
+            psql -d $db -c "CREATE EXTENSION vector" -c "GRANT ALL ON SCHEMA public TO neondb_owner"
+          done
+          echo "TEST_DATABASE_URL=postgresql://neondb_owner:ci-only-owner@localhost:5432/neondb?sslmode=disable" > .db.vars
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
