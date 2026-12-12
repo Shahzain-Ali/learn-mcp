@@ -51,7 +51,7 @@ Tenant isolation: the shared skill holds no company's data and names only compan
 
 Defence video: to be added before the `step-10-done` tag.
 
-One change I made to Claude's proposal and why: Claude planned to delete an old Neon branch every time a new step needed one. I asked how 21 steps could fit Neon's free limit of 10 branches without deleting a step before it is graded. We changed the plan: only dev branches are deleted (no live server uses them), every graded step branch stays live, and from step 13 we move to a second Neon project, as `docs/costs-and-cleanup.md` suggests.
+One change I made to Claude's proposal and why: Claude planned to delete an old Neon branch every time a new step needed one. I asked how 21 steps could fit Neon's free limit of 10 branches without deleting a step before it is graded. We changed the plan: only dev branches are deleted (no live server uses them), every graded step branch stays live, and from step 13 we move to a second Neon project, as `docs/costs-and-cleanup.md` suggests. I deleted the branch by myself because a deleted branch can't restore.
 
 ## Reflection
 
