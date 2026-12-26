@@ -1,8 +1,8 @@
 # Costs and Cleanup: What This Bootcamp Uses, What Can Cost Money, and What to Delete
 
-This guide helps you keep the bootcamp's spending predictable. It lists every service the 21 steps use, the plan you need, what could start to cost money, and what you may delete once a step is graded. Prices and free allowances change, so each row links the official page: check it before you upgrade anything.
+This guide helps you keep the bootcamp's spending predictable. It lists every service the 24 steps use, the plan you need, what could start to cost money, and what you may delete once a step is graded. Prices and free allowances change, so each row links the official page: check it before you upgrade anything.
 
-For AI tools themselves (which Claude plan, cheaper coding agents, API costs), read [Affordable Agentic AI Development](affordable-agentic-ai.md).
+For AI tools themselves (which Claude plan, cheaper coding agents, API costs), read [Affordable Agentic AI Development](affordable-agentic-ai.md), and for the $0 route of the first learner to complete the bootcamp, [The Quratulain Zero-Cost AI Workflow](quratulain-zero-cost-ai-workflow.md).
 
 ## The rule: no paid resource without your yes
 
@@ -27,10 +27,10 @@ Checked on November 27, 2026.
 | Durable Objects | 11 on | Workers Free (SQLite-backed objects only) | Nothing on the free plan at bootcamp size. Use the SQLite storage backend, the default for new classes | [Durable Objects pricing](https://developers.cloudflare.com/durable-objects/platform/pricing/) |
 | Queues | 12 on | Workers Free | Nothing on the free plan at bootcamp size | [Queues pricing](https://developers.cloudflare.com/queues/platform/pricing/) |
 | Workflows | 13 on | Workers Free | Nothing on the free plan at bootcamp size. Free-plan runs keep their state for 3 days | [Workflows pricing](https://developers.cloudflare.com/workflows/reference/pricing/) |
-| Claude API (evals) | 17 on | An Anthropic API account with a small prepaid balance | A few cents to a few dollars per eval run, depending on the model and the size of your eval set | [Claude pricing](https://claude.com/pricing) |
+| Claude API (evals) | 17 on, and 23 if you choose an API build | An Anthropic API account with a small prepaid balance | A few cents to a few dollars per eval run, depending on the model and the size of your eval set | [Claude pricing](https://claude.com/pricing) |
 | Stripe | 20, and 21 if you choose billing | A free Stripe account, **test mode only** | Nothing in test mode. Never switch to live keys in this bootcamp | [Stripe testing](https://docs.stripe.com/testing) |
 
-The one real cost is your Claude subscription, plus a little for the Claude API from step 17. Everything else fits free plans if you follow the steps and delete each graded step's Neon branch and D1 database as you go.
+The one real cost is your Claude subscription, plus a little for the Claude API from step 17. The exam-preparation steps 22 to 24 create no Worker, branch or database: their drills run locally on throwaway branches of your own fork, and the book's sample exam and the bootcamp's mocks are free. Everything else fits free plans if you follow the steps and delete each graded step's Neon branch and D1 database as you go.
 
 ## The Neon branch limit
 
@@ -45,10 +45,10 @@ If you'd rather not delete anything, start a second Neon project at step 13 and 
 
 ## The D1 database limit
 
-Each step from 4 to 20 deploys its own Worker with its own D1 database for sign-in (`learn-mcp-step-04-auth` to `learn-mcp-step-20-auth`), so testing one step never signs users into another. That is 17 databases, plus staging in step 18 and your capstone's, and **the Workers Free plan allows 10 D1 databases per account** ([D1 limits](https://developers.cloudflare.com/d1/platform/limits/)). Without cleanup, `wrangler d1 create` refuses a new database at step 14 (sooner if you made test databases), with "You have reached the maximum number of D1 databases". Choose one way through before you get there:
+Each step from 4 to 20 deploys its own Worker with its own D1 database for sign-in (`learn-mcp-step-04-auth` to `learn-mcp-step-20-auth`), so testing one step never signs users into another. That is 17 databases, plus staging in step 18 and your capstone's, and **the Workers Free plan allows 10 D1 databases per account** ([D1 limits](https://developers.cloudflare.com/d1/platform/limits/)). Without cleanup, `cf d1 create` refuses a new database at step 14 (sooner if you made test databases), with "You have reached the maximum number of D1 databases". Choose one way through before you get there:
 
-1. **Export, then delete graded steps' databases (free).** Once a step's grade is in, export its database with `npx wrangler d1 export learn-mcp-step-NN-auth --remote --output=step-NN-auth.sql`, keep the file outside your repo (it holds users' emails), and delete the database and the step's Worker in the Cloudflare dashboard. That step's `/mcp` URL stops working, so write in its `NOTES.md` that the Worker was retired after grading and where the export is. Its tag and code stay in your fork.
-2. **Use a second Cloudflare account from step 13 (free).** Sign up for a second free account, run `npx wrangler login` with it in the step folder, and deploy the remaining steps there, the same way as a second Neon project above. Your earlier steps stay live on the first account.
+1. **Export, then delete graded steps' databases (free).** Once a step's grade is in, ask Claude to export its database with `npx wrangler d1 export learn-mcp-step-NN-auth --remote --output=step-NN-auth.sql` and to check the file isn't empty (`cf` 1.0 has no D1 export command yet, and Wrangler still runs beside it for this), keep the file outside your repo (it holds users' emails), and delete the database and the step's Worker in the Cloudflare dashboard. That step's `/mcp` URL stops working, so write in its `NOTES.md` that the Worker was retired after grading and where the export is. Its tag and code stay in your fork.
+2. **Use a second Cloudflare account from step 13 (free).** Sign up for a second free account (that part is yours, in the browser), then ask Claude to create a second sign-in profile with `npx cf auth create second-account` and bind it to the step folder with `npx cf auth activate second-account`, approving the sign-in in your browser, and deploy the remaining steps there, the same way as a second Neon project above. Your earlier steps stay live on the first account.
 3. **Upgrade to Workers Paid** if you want every step live on one account. Set a budget alert first and write down why in `NOTES.md` (see the rule at the top).
 
 Never delete the database of a step still waiting for a grade, and delete databases yourself in the dashboard, not by asking Claude: a deleted database can't be restored without its export.

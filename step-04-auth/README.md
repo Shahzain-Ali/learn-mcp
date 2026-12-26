@@ -4,6 +4,8 @@ Protect the server so that only signed-in users can use it, and so that every to
 
 > 🏬 **Stockroom's ask:** Stockroom sells to companies, not individuals. Each customer company's staff must sign in and see only their own notes, admins need more rights than members, and Stockroom's bigger prospects already ask whether their staff can sign in with their company accounts (SSO).
 
+> 🎓 **In a class?** This step is part of **class 3 of 15**. Open the [class 3 workspace](../docs/classes/class-03.md) for the day's plan and prompts. In class: instructions 1 to 7, as far as signing in from Claude; an AI-free challenge and a defence rehearsal. At home: signing in from ChatGPT, instructions 8 and 9, a second AI's review, **defence 1**. Class learners submit **milestone 1** after class 3. Studying on your own, or in the hackathon? Follow the step as written and submit once at the end ([semester edition](../docs/semester-edition.md)).
+
 ## Learn first
 
 This bootcamp is the hands-on companion to [The AI Agent Factory](https://agentfactory.panaversity.org/). Study these lessons from the book **before** you start building this step:
@@ -27,7 +29,7 @@ This bootcamp is the hands-on companion to [The AI Agent Factory](https://agentf
 - [Better Auth: OAuth provider plugin](https://better-auth.com/docs/plugins/oauth-provider). Background only: `mcp()` is built on this plugin, so read it to understand the options, but don't add `oauthProvider()` as a second plugin.
 - [Better Auth: SSO plugin](https://better-auth.com/docs/plugins/sso). Signing people in with their company's identity provider over OIDC or SAML.
 - [Better Auth: organization plugin](https://better-auth.com/docs/plugins/organization). Companies, members and roles, so every user belongs to a tenant.
-- [Cloudflare D1: Wrangler commands](https://developers.cloudflare.com/workers/wrangler/commands/d1/). Creating the auth database and running migrations.
+- [Cloudflare CLI: Wrangler to cf reference](https://developers.cloudflare.com/cf/wrangler/reference/). The `cf d1` and `cf workers secrets` commands for the auth database, its migrations and the secrets.
 - [Cloudflare Workers: secrets](https://developers.cloudflare.com/workers/configuration/secrets/). Storing auth secrets outside your code.
 
 ## Why this step matters
@@ -108,7 +110,7 @@ Read the build-mcp-server skill's auth reference. Then plan how to add OAuth to 
 **3. Create the D1 database.**
 
 ```text
-Tell me the Wrangler commands to create a D1 database for auth, then add the binding to the wrangler config. Don't generate Better Auth's schema yet: it depends on the plugins we choose in the next prompt.
+Tell me the cf commands to create a D1 database for auth (cf d1 create), then add the binding to cloudflare.config.ts. Apply migrations with --local first, because cf d1 migrations apply writes to the remote database by default. Don't generate Better Auth's schema yet: it depends on the plugins we choose in the next prompt.
 ```
 
 **4. Configure Better Auth.**
@@ -117,7 +119,7 @@ Tell me the Wrangler commands to create a D1 database for auth, then add the bin
 Set up Better Auth in the Worker with the D1 database, and enable what an MCP server needs to act as an OAuth-protected resource, including the discovery metadata clients look for. Add the organization plugin so every user belongs to a company with a role (member or admin), and create a personal company on a user's first sign-in. Explain each config option you set. Use Better Auth's MCP packages: mcp() from @better-auth/mcp (it is the OAuth server, so don't add oauthProvider() as well), cimd() from @better-auth/cimd for Client ID Metadata Documents, and the jwt() plugin. Keep Dynamic Client Registration only as the fallback the spec still allows, and tell me which one Claude and ChatGPT use when they connect. Once the plugins are set, generate the schema migrations for D1 with Better Auth's CLI, which is now the auth package (npx auth generate; the old @better-auth/cli package is deprecated), and apply them.
 ```
 
-> **If the Worker stops at startup with `ZodLazy is not a constructor`:** the bundle has ended up with two copies of Zod (one imported as `zod`, one as `zod/v4`). Ask Claude to alias `zod/v4` to `zod` in the wrangler config, or to build with Cloudflare's Vite plugin (`@cloudflare/vite-plugin`), and to explain which it chose and why.
+> **If the Worker stops at startup with `ZodLazy is not a constructor`:** the bundle has ended up with two copies of Zod (one imported as `zod`, one as `zod/v4`). Ask Claude to alias `zod/v4` to `zod` in `vite.config.ts` (`resolve.alias`), and to explain why two copies of Zod broke the Worker.
 
 **5. Protect the MCP endpoint.**
 
@@ -134,7 +136,7 @@ Change the notes tools so each user only sees and changes their own notes, by pr
 **7. Deploy and sign in from each client.**
 
 ```text
-Set the needed secrets with Wrangler, deploy, and give me a checklist for connecting and signing in from claude.ai, Claude Desktop and ChatGPT.
+List the cf workers secrets update commands for the needed secrets, which I run in my own terminal and paste each value into, then deploy with cf deploy once I say they're set, and give me a checklist for connecting and signing in from claude.ai, Claude Desktop and ChatGPT.
 ```
 
 > 💡 **Tip: test ChatGPT's sign-in on the deployed server.** ChatGPT identifies itself with a Client ID Metadata Document at `https://chatgpt.com/oauth/client.json`, which your auth server fetches. From `npm run dev` that fetch can get a bot-check page (HTTP 403) instead of the document, while the deployed Worker gets it fine. So you can try Claude locally, but test ChatGPT against your deployed `/mcp` URL.
@@ -155,6 +157,152 @@ Read Better Auth's SSO plugin docs and the "sign in with your company (SSO)" sec
 
 - claude.ai and Claude Desktop (primary)
 - ChatGPT (custom MCP server)
+
+## Practice questions
+
+> 📝 **Practice in the CCDV-F 1.1 style.** Fifteen scenario questions, written like the exam's: each has four options and one right answer. Answer them on your own, without AI and without your code open, in about two minutes each. Write your answers on one line in this step's `NOTES.md` (for example `Practice: 1 B, 2 D, 3 A, …`) before you open the answers, then mark them. They were written for this bootcamp, so they are not the exam's own questions, and they aren't graded: they add nothing to this step's submission checklist. If you miss one, read the book section its answer names. [Step 22](../step-22-know-the-exam/) brings your scores together by exam domain. Once you have answered on your own, you can also practise with the [practice-questions skill](../docs/practice-questions.md): ask it for `practice questions for step 4` and it asks one question at a time, marks your answer from the key and explains it, offers this step's book quiz questions, and can write new questions on the step's topics. In a class, practice questions are home work.
+
+**1.** A Claude client calls an MCP server for the first time without a token. Which server response starts the sign-in flow correctly? *Choose one.*
+
+- **A.** A 200 response with an error message in the tool result asking the user to paste an access key
+- **B.** A 401 response whose `WWW-Authenticate` header points to the server's protected-resource metadata
+- **C.** A 403 response with a link to the login page in the body, which the client opens in a new tab
+- **D.** A redirect to the authorization server's login page, which the client follows to sign the user in
+
+**2.** A server receives a valid, unexpired token whose audience is a different MCP server run by the same company. What should it do? *Choose one.*
+
+- **A.** Accept it, because the same authorization server signed it and the user is real
+- **B.** Accept it only for read-only tools, because reading data can't cause harm
+- **C.** Refuse it, because a token must have been issued for this server's own resource
+- **D.** Forward it to the other server and return that server's answer to the client
+
+**3.** Inside a tool handler, a developer needs the company ID to scope a query. The model already passes `orgId` as a tool argument, and it is usually right. Where should the company come from? *Choose one.*
+
+- **A.** From the tool argument, after the server checks that it looks like a valid organization ID
+- **B.** From the tool argument if present, otherwise from the user's most recent company in D1
+- **C.** From a header the client sets on each request, because the client knows which company is selected
+- **D.** From the verified token, resolved by the server, never from anything the model sends
+
+**4.** An admin-only tool `list_company_members` is hidden from members' tool lists. A member's script calls it directly by name and gets the member list. What was missing? *Choose one.*
+
+- **A.** A role check in the handler on every call, because hiding a tool from a list doesn't stop a call
+- **B.** Requiring an admin-scoped OAuth token to list tools, so that members never learn the tool's name exists
+- **C.** Validating the tool's input with a strict Zod schema, so that unexpected calls are rejected early
+- **D.** Checking the user's role once at sign-in and storing it in the token for the client to enforce
+
+**5.** In the Code tab, a learner adding Better Auth wants to see every file change as a diff and accept or reject it before it lands, and to be asked before any command runs. Which permission mode fits? *Choose one.*
+
+- **A.** Accept edits, which shows each diff first and waits for the learner to approve it
+- **B.** Manual, which asks before editing files or running commands and shows each diff
+- **C.** Auto, which asks the learner about each action after a classifier has checked it
+- **D.** Plan, which applies the edits one at a time as soon as the learner approves each
+
+**6.** Notes are stored in KV under `note:<noteId>`. After sign-in is added, a user guesses another user's note ID and reads it. What is the best fix? *Choose one.*
+
+- **A.** Generate longer, random note IDs so they become practically impossible for another user to guess
+- **B.** Encrypt each note with a key derived from the note ID, so only the author can read it
+- **C.** Prefix keys with the company and owner, such as `org:<orgId>:user:<userId>:note:<id>`, from the token
+- **D.** Log every read of a note, so that the owner can see who looked at it and report misuse
+
+**7.** An AI app connects to a remote MCP server for the first time. Under the 2026-07-28 specification, which way of identifying the client to the authorization server is preferred? *Choose one.*
+
+- **A.** A client ID that is a URL to a document describing the client (a Client ID Metadata Document)
+- **B.** Dynamic Client Registration on every connection, creating a new client record each time
+- **C.** A shared client secret pasted into the app by each user from the server's settings page
+- **D.** A client ID taken from the app's TLS certificate, checked by the authorization server on each connection
+
+**8.** While debugging sign-in, Claude Code asks to read `.dev.vars`, which holds `BETTER_AUTH_SECRET`. The developer wants it to keep debugging but never read that file in any session. What should they set? *Choose one.*
+
+- **A.** A note in `CLAUDE.md` saying the agent must never open `.dev.vars` while it debugs
+- **B.** Add `.dev.vars` to `.gitignore`, so the agent's tools skip the file
+- **C.** A sandbox for Bash commands, so that no shell command can open the file
+- **D.** A deny rule for reading `.dev.vars` in the project's Claude Code settings file
+
+**9.** A team debates storing users and sessions in D1 and the business data in the same D1 database. What is the reason the bootcamp keeps D1 for auth data only? *Choose one.*
+
+- **A.** D1 has no foreign keys or transactions, so orders and their line items can't be kept consistent there
+- **B.** Better Auth refuses to start if it finds any tables it didn't create itself in the same database
+- **C.** Sign-in data and business records have different owners and needs, so they live in separate stores
+- **D.** D1 replicas are read-only, so Better Auth can write sessions but tools could never write any orders
+
+**10.** An enterprise client wants an IT admin to decide once which employees may use the connector, without every employee clicking a consent screen. Which MCP feature is built for this? *Choose one.*
+
+- **A.** Enterprise-Managed Authorization, where the company's identity provider grants access for its employees
+- **B.** OAuth with a long-lived refresh token issued once per employee, so each one only ever consents a single time
+- **C.** Dynamic Client Registration, which registers the company's IT department as the only client
+- **D.** An allowlist of employee emails in the server's KV config, checked by the server after each user consents
+
+**11.** Where should `BETTER_AUTH_SECRET` live for the deployed Worker and for local development? *Choose one.*
+
+- **A.** In a text binding in `cloudflare.config.ts`, as that file is deployed with the Worker and stays private to the project
+- **B.** A Worker secret when deployed, and a git-ignored `.dev.vars` locally, with placeholders committed
+- **C.** In a table in the D1 auth database, so the secret sits with the sessions and users it is used to sign
+- **D.** In the code as a constant with a comment, so every copy of the Worker is sure to use the same value
+
+**12.** A learner wants to see which AI apps have connected to their server and which sessions are active. Where should they look? *Choose one.*
+
+- **A.** In the Worker's memory, by adding a tool that prints the list of clients the current copy has seen
+- **B.** In the tokens the clients send, by decoding one and reading the list of sessions it carries
+- **C.** In the Neon business database, as every sign-in writes a row to the `orders` table for that user
+- **D.** In the D1 auth database's users, sessions and OAuth tables, queried through `cf`
+
+**13.** A client company wants its staff to sign in with their Microsoft Entra accounts through Better Auth's SSO plugin. What does single sign-on give the server, and what does it leave to the server? *Choose one.*
+
+- **A.** It replaces the server's role checks, as the identity provider's groups now decide which tools each person may call
+- **B.** It removes the need for OAuth tokens to the MCP server, as the identity provider's session is accepted directly
+- **C.** It proves who they are through the company's identity provider, while the server still sets their company and role
+- **D.** It lets the server accept anyone whose email ends in the company's domain, without linking them to an organization
+
+**14.** Every user must belong to a company with a role such as `member` or `admin`. Which part of the stack provides this? *Choose one.*
+
+- **A.** Better Auth's SSO plugin, which links each person to the company that runs their identity provider
+- **B.** Better Auth's organization plugin: companies, their members, roles and invitations
+- **C.** A `company` field the user types at sign-up, which the tools then read from the user's profile
+- **D.** A separate Workers KV namespace per company that holds the list of its users and their roles
+
+**15.** After the OAuth flow, a server stores "this user is signed in" in a module-level variable and skips the token check on later calls. What goes wrong? *Choose one.*
+
+- **A.** Module memory is shared by every request that copy serves, so a later caller with no token skips the check
+- **B.** Nothing goes wrong, as every copy of the Worker shares the same module memory for as long as it is deployed
+- **C.** Only speed suffers, as copies without the variable must run the OAuth flow again before they can answer
+- **D.** The variable expires after one minute, as Workers clear module memory on a fixed schedule between requests
+
+### Answers
+
+<details>
+<summary>Open the answers only after you have answered all fifteen</summary>
+
+**1. B.** MCP servers act as OAuth resource servers: the 401 tells the client where to discover the authorization server. (A) asks for a shared key, (C) uses the code for "not allowed", and (D) treats the API like a web page. *Domain 8, Tools and MCP (8.2 MCP Server Development and Integration). Read:* [18.3 Where does the app send you to sign in?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/finding-the-door/)
+
+**2. C.** The audience check stops a token meant for one service being replayed at another. (A) and (B) trust a token issued for someone else, and (D) passes a user's token on, which the bootcamp forbids. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [18.6 Is this token real, and is it for this connector?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/a-token-made-for-one-door/)
+
+**3. D.** The model's arguments are untrusted input, so identity comes only from the verified token. (A) and (B) let the model choose another company, and (C) trusts a value the caller controls. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [18.10 Which company is this request for?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/where-the-tenant-comes-from/)
+
+**4. A.** Authorization happens on the server, on every call. (B) hides the name better but still lets anyone who knows it call the tool, (C) checks the input's shape, not who is calling, and (D) leaves enforcement to the client and freezes the role at sign-in. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [18.7 What may each person do?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/permission-per-tool/)
+
+**5. B.** Manual (formerly "Ask permissions") asks before every edit and command, with a diff to accept or reject. (A) applies file edits without asking, (C) lets a classifier allow safe actions without asking, and (D) proposes a plan without editing source files. *These app details were checked against Anthropic's docs in December 2026, and the app's names may change.* *Domain 3, Claude Code (3.1 Claude Code Operation). Read:* [12.3 Permissions, and plan before you act](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/permissions-and-plan/)
+
+**6. C.** Building the key from the verified identity makes another user's note unreachable. (A) relies on secrecy, (B) uses a key anyone with the ID can derive, and (D) only records the leak. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [18.12 What can still leak after the token is checked?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/what-else-carries-the-company/)
+
+**7. A.** The spec now prefers Client ID Metadata Documents over Dynamic Client Registration. (B) is the older approach, (C) spreads a secret to every user, and (D) describes certificate-based client authentication, which MCP clients don't use to identify themselves. *Domain 8, Tools and MCP (8.2 MCP Server Development and Integration). Read:* [18.5 Who is the app?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/who-is-the-app/)
+
+**8. D.** A deny rule is enforced by the tool whatever a prompt says. (A) is guidance the agent may not follow, (B) controls what git tracks, not what the agent reads, and (C) limits shell commands while the agent's file-reading tool can still open it. *Domain 3, Claude Code (3.1 Claude Code Operation). Read:* [12.3 Permissions, and plan before you act](https://agentfactory.panaversity.org/building-ai-workers/agentic-coding/permissions-and-plan/)
+
+**9. C.** Keeping sign-in data apart from business data limits what one mistake or migration can touch, and business data moves to Neon with row-level security. (A) is false because D1 supports foreign keys and transactions, (B) is false, and (D) is false because writes go to the primary database, not a replica. *Domain 1, Agents and Workflows (1.1 Architecture and Runtime Selection). Read:* [19.1 Why move the data out of the code?](https://agentfactory.panaversity.org/building-ai-workers/business-data-and-retrieval/why-a-database-now/)
+
+**10. A.** Enterprise-Managed Authorization lets the company's identity provider decide which employees connect. (B) still shows every employee a consent screen, (C) is about registering apps, not users, and (D) keeps the decision on the server and still makes each employee consent. *Domain 8, Tools and MCP (8.2 MCP Server Development and Integration). Read:* [20.13 How does a company decide which employees connect?](https://agentfactory.panaversity.org/building-ai-workers/mcp-apps/employees-through-their-company/)
+
+**11. B.** Secrets go in Worker secrets and `.dev.vars`, never in committed files; `.dev.vars.example` shows the names with placeholders. (A) puts a secret in a committed config file that every fork can read, (C) stores the key next to the data it protects, so one leak exposes both, and (D) commits the secret to Git, where it stays in the history. *Domain 7, Security and Safety (7.3 API Key and Credential Handling). Read:* [Field guide F3, Better Auth from zero](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/field-guide-securing-connectors/#f3-better-auth-from-zero)
+
+**12. D.** Better Auth keeps users, sessions and registered clients in D1, so the sign-in server's records are the place to read. (A) shows only one copy's memory, which other copies don't share; (B) expects a token to hold a list of sessions; it describes one caller; and (C) mixes sign-in data with business data, which this bootcamp keeps apart. *Domain 4, Eval, Testing, and Debugging (4.2 Failure-Mode Diagnosis). Read:* [18.8 How do you read the sign-in server's records?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/tables-rows-and-relationships/)
+
+**13. C.** SSO answers "who is this?"; what they may do, and in which company, is still decided and checked by your server. (A) hands authorization to another system the server doesn't control, (B) skips the token your server checks on every request, and (D) trusts an email domain instead of a linked organization, which lets the wrong people in. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [18.2 How does signing in become a token?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/sign-in-in-one-picture/)
+
+**14. B.** The organization plugin models companies, membership and roles, which later steps use as the tenant. (A) handles how people sign in, not which company they belong to, (C) lets anyone claim any company, and (D) keeps membership in an eventually consistent store with no link to sign-in. *Domain 8, Tools and MCP (8.2 MCP Server Development and Integration). Read:* [Field guide F3, Better Auth from zero](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/field-guide-securing-connectors/#f3-better-auth-from-zero)
+
+**15. A.** Identity must come from the verified token on each request, because a copy's module memory is shared by every request it serves and is never tied to one caller. (B) is false: each copy has its own memory; (C) misses the security hole; a variable says nothing about who sent this request; and (D) invents a timer, and an expiry wouldn't make shared memory safe anyway. *Domain 7, Security and Safety (7.2 Deterministic Guardrails and Least Privilege). Read:* [18.6 Is this token real, and is it for this connector?](https://agentfactory.panaversity.org/building-ai-workers/securing-connectors/a-token-made-for-one-door/)
+
+</details>
 
 ## Submission checklist
 
