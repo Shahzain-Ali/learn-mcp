@@ -1,0 +1,21 @@
+{
+  // The widgets run in a browser iframe, not in the Worker, so they get their
+  // own TypeScript settings (DOM types and React's JSX). `npm run typecheck`
+  // checks them with this file; scripts/build-widgets.ts bundles them.
+  "compilerOptions": {
+    "target": "es2022",
+    "lib": ["es2022", "dom", "dom.iterable"],
+    "module": "es2022",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "types": [],
+    "strict": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "verbatimModuleSyntax": true,
+    "noUncheckedIndexedAccess": true
+  },
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["dist"]
+}

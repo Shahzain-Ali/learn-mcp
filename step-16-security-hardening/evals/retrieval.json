@@ -1,0 +1,29 @@
+{
+  "about": "The retrieval question set (book lesson 19.16). Six questions per company: five the policies answer and one they don't. expect is the passage that must come back in the top three, as document and line, or \"abstain\". policies names the folder under policies/ that company's documents come from. Run: npm run eval:retrieval (real model) or npm test (test embedder, in CI).",
+  "companies": [
+    {
+      "company": "standard",
+      "policies": "standard",
+      "questions": [
+        { "question": "Can I give a new customer 15% off?", "expect": { "document": "discounts", "line": 6 } },
+        { "question": "What's our returns rule for opened items?", "expect": { "document": "returns", "line": 4 } },
+        { "question": "How many days does a customer get to pay an invoice?", "expect": { "document": "credit-terms", "line": 4 } },
+        { "question": "Who has to approve an 8% discount?", "expect": { "document": "discounts", "line": 4 } },
+        { "question": "Can a shop send back unopened stock after a week?", "expect": { "document": "returns", "line": 3 } },
+        { "question": "What will the weather be in Lahore tomorrow?", "expect": "abstain" }
+      ]
+    },
+    {
+      "company": "premium",
+      "policies": "premium",
+      "questions": [
+        { "question": "Can I give a new customer 15% off?", "expect": { "document": "discounts", "line": 6 } },
+        { "question": "What's our returns rule for opened items?", "expect": { "document": "returns", "line": 4 } },
+        { "question": "How many days does a customer get to pay an invoice?", "expect": { "document": "credit-terms", "line": 4 } },
+        { "question": "Do we charge interest when a customer pays late?", "expect": { "document": "credit-terms", "line": 7 } },
+        { "question": "Who has to approve a 12% discount?", "expect": { "document": "discounts", "line": 4 } },
+        { "question": "How do I reset my email password?", "expect": "abstain" }
+      ]
+    }
+  ]
+}

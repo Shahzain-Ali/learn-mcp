@@ -1,0 +1,12 @@
+{
+  "test": {
+    "foundTop3": 8,
+    "abstained": 2,
+    "threshold": 0.2
+  },
+  "bge-m3": {
+    "foundTop3": 10,
+    "abstained": 2,
+    "threshold": 0.55
+  }
+}
